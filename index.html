@@ -1,0 +1,784 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body, .app { font-family: 'DM Sans', sans-serif; }
+.app { display: flex; min-height: 600px; background: var(--color-background-tertiary); }
+
+.sidebar {
+  width: 200px;
+  background: var(--color-background-primary);
+  border-right: 0.5px solid var(--color-border-tertiary);
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.sidebar-logo {
+  padding: 0 16px 20px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  margin-bottom: 12px;
+}
+.logo-mark {
+  display: flex; align-items: center; gap: 8px;
+}
+.logo-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: #0C447C; display: flex; align-items: center; justify-content: center;
+}
+.logo-cross { color: white; font-size: 16px; font-weight: 500; line-height: 1; }
+.logo-text { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.logo-sub { font-size: 10px; color: var(--color-text-secondary); margin-top: 1px; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; font-size: 13px; cursor: pointer;
+  color: var(--color-text-secondary); border-radius: 0;
+  transition: background 0.15s;
+}
+.nav-item:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.nav-item.active { color: #185FA5; background: #E6F1FB; font-weight: 500; }
+.nav-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; font-size: 10px; font-weight: 500;
+  background: #E24B4A; color: white; border-radius: 10px;
+  padding: 1px 6px;
+}
+
+.nav-section { font-size: 10px; color: var(--color-text-tertiary); padding: 12px 16px 4px; letter-spacing: 0.06em; }
+
+.sidebar-footer {
+  margin-top: auto; padding: 12px 16px;
+  border-top: 0.5px solid var(--color-border-tertiary);
+}
+.user-row { display: flex; align-items: center; gap: 8px; }
+.user-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #B5D4F4; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 500; color: #0C447C;
+}
+.user-name { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+.user-role { font-size: 10px; color: var(--color-text-secondary); }
+
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.topbar {
+  background: var(--color-background-primary);
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+.topbar-meta { font-size: 12px; color: var(--color-text-secondary); margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.status-pill {
+  font-size: 11px; font-weight: 500; padding: 4px 10px;
+  border-radius: 20px; display: flex; align-items: center; gap: 5px;
+}
+.status-pill.ok { background: #EAF3DE; color: #3B6D11; }
+.status-pill.warn { background: #FAEEDA; color: #854F0B; }
+.status-pill.crit { background: #FCEBEB; color: #A32D2D; }
+.pulse { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.content { flex: 1; overflow-y: auto; padding: 16px 20px; }
+
+.section-label { font-size: 11px; color: var(--color-text-secondary); font-weight: 500; letter-spacing: 0.04em; margin-bottom: 10px; }
+
+.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+.metric-card {
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 12px 14px;
+}
+.metric-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.metric-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); line-height: 1.1; }
+.metric-sub { font-size: 11px; margin-top: 3px; }
+.metric-sub.up { color: #3B6D11; }
+.metric-sub.down { color: #A32D2D; }
+.metric-sub.neu { color: var(--color-text-secondary); }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.three-col { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 16px; }
+
+.card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 14px 16px;
+}
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.card-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.card-action { font-size: 11px; color: #185FA5; cursor: pointer; }
+
+.device-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary);
+  font-size: 12px;
+}
+.device-row:last-child { border-bottom: none; padding-bottom: 0; }
+.device-icon {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; flex-shrink: 0; font-family: 'DM Mono', monospace;
+}
+.di-blue { background: #E6F1FB; color: #185FA5; }
+.di-teal { background: #E1F5EE; color: #0F6E56; }
+.di-amber { background: #FAEEDA; color: #854F0B; }
+.di-red { background: #FCEBEB; color: #A32D2D; }
+.device-info { flex: 1; }
+.device-name { font-weight: 500; color: var(--color-text-primary); font-size: 12px; }
+.device-loc { font-size: 10px; color: var(--color-text-secondary); }
+.device-status {
+  font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 10px;
+}
+.ds-ok { background: #EAF3DE; color: #3B6D11; }
+.ds-warn { background: #FAEEDA; color: #854F0B; }
+.ds-crit { background: #FCEBEB; color: #A32D2D; }
+.uptime-bar { width: 60px; height: 4px; background: var(--color-border-tertiary); border-radius: 2px; overflow: hidden; }
+.uptime-fill { height: 100%; border-radius: 2px; }
+.uf-ok { background: #639922; }
+.uf-warn { background: #BA7517; }
+.uf-crit { background: #E24B4A; }
+
+.alert-item {
+  display: flex; gap: 10px; padding: 8px 0;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+}
+.alert-item:last-child { border-bottom: none; padding-bottom: 0; }
+.alert-sev {
+  width: 3px; border-radius: 2px; flex-shrink: 0; align-self: stretch;
+}
+.sev-crit { background: #E24B4A; }
+.sev-warn { background: #EF9F27; }
+.sev-info { background: #378ADD; }
+.alert-body { flex: 1; }
+.alert-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+.alert-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; }
+.alert-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.alert-tag {
+  font-size: 10px; padding: 1px 7px; border-radius: 10px;
+  background: var(--color-background-secondary); color: var(--color-text-secondary);
+}
+.alert-time { font-size: 10px; color: var(--color-text-tertiary); margin-left: auto; }
+
+.ticket-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 12px;
+}
+.ticket-row:last-child { border-bottom: none; }
+.ticket-id { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--color-text-secondary); width: 52px; flex-shrink: 0; }
+.ticket-info { flex: 1; }
+.ticket-title { font-size: 12px; color: var(--color-text-primary); font-weight: 500; }
+.ticket-cause { font-size: 10px; color: var(--color-text-secondary); margin-top: 1px; }
+.ticket-timer {
+  font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+  color: #A32D2D;
+}
+.ticket-timer.ok { color: #3B6D11; }
+.ticket-timer.med { color: #854F0B; }
+
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.cal-header { font-size: 10px; color: var(--color-text-secondary); text-align: center; padding: 2px 0; }
+.cal-day {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; border-radius: 4px; cursor: pointer; position: relative;
+  color: var(--color-text-secondary);
+}
+.cal-day:hover { background: var(--color-background-secondary); }
+.cal-day.today { background: #0C447C; color: white; font-weight: 500; }
+.cal-day.has-visit { color: var(--color-text-primary); }
+.cal-dot {
+  position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+  width: 3px; height: 3px; border-radius: 50%;
+}
+.cal-day.visit-sched .cal-dot { background: #0F6E56; }
+.cal-day.visit-crit .cal-dot { background: #E24B4A; }
+
+.flow-steps { display: flex; flex-direction: column; gap: 0; }
+.flow-step {
+  display: flex; gap: 10px; align-items: flex-start; padding: 8px 0;
+}
+.flow-step:not(:last-child) { border-bottom: 0.5px solid var(--color-border-tertiary); }
+.step-num {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #E6F1FB; color: #185FA5;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 500; flex-shrink: 0; margin-top: 1px;
+}
+.step-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+.step-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; }
+
+.tabs { display: flex; gap: 2px; margin-bottom: 14px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 3px; }
+.tab {
+  flex: 1; text-align: center; padding: 5px 8px; font-size: 12px;
+  border-radius: 6px; cursor: pointer; color: var(--color-text-secondary);
+  transition: all 0.15s;
+}
+.tab.active { background: var(--color-background-primary); color: var(--color-text-primary); font-weight: 500; border: 0.5px solid var(--color-border-tertiary); }
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.login-wrap {
+  min-height: 600px; display: flex; align-items: center; justify-content: center;
+  background: var(--color-background-tertiary);
+}
+.login-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 32px 28px;
+  width: 320px;
+}
+.login-logo { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.lc-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+.lc-sub { font-size: 12px; color: var(--color-text-secondary); }
+.form-group { margin-bottom: 12px; }
+.form-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; display: block; }
+.form-input {
+  width: 100%; padding: 8px 10px; font-size: 13px;
+  border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-md);
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  outline: none;
+  font-family: 'DM Sans', sans-serif;
+}
+.form-input:focus { border-color: #378ADD; }
+.login-btn {
+  width: 100%; padding: 9px; font-size: 13px; font-weight: 500;
+  background: #0C447C; color: white; border: none;
+  border-radius: var(--border-radius-md); cursor: pointer; margin-top: 4px;
+  font-family: 'DM Sans', sans-serif;
+}
+.login-btn:hover { background: #185FA5; }
+.demo-note { font-size: 11px; color: var(--color-text-tertiary); text-align: center; margin-top: 10px; }
+
+.demo-bar {
+  background: #FAEEDA; border-bottom: 0.5px solid #FAC775;
+  padding: 6px 20px; font-size: 11px; color: #854F0B;
+  display: flex; align-items: center; gap: 6px;
+}
+.demo-icon { font-size: 12px; }
+</style>
+
+<div id="login-screen" class="screen active">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon"><span class="logo-cross">+</span></div>
+        <div>
+          <div class="lc-title">MediSync</div>
+          <div class="lc-sub">Hybrid Health-Tech Platform</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" type="email" value="admin@stclare-clinic.ph" readonly />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" value="••••••••" readonly />
+      </div>
+      <button class="login-btn" onclick="showDashboard()">Sign in to dashboard</button>
+      <div class="demo-note">DEMO — no real authentication</div>
+    </div>
+  </div>
+</div>
+
+<div id="main-screen" class="screen">
+  <div class="demo-bar">
+    <span class="demo-icon">▲</span>
+    Demo prototype — simulated data only. No real system connections.
+  </div>
+  <div class="app">
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-mark">
+          <div class="logo-icon"><span class="logo-cross">+</span></div>
+          <div>
+            <div class="logo-text">MediSync</div>
+            <div class="logo-sub">St. Clare Clinic</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-section">OVERVIEW</div>
+      <div class="nav-item active" onclick="switchTab('dashboard', this)">
+        <span class="nav-dot" style="background:#185FA5"></span> Dashboard
+      </div>
+      <div class="nav-item" onclick="switchTab('hardware', this)">
+        <span class="nav-dot"></span> Hardware health
+      </div>
+      <div class="nav-item" onclick="switchTab('software', this)">
+        <span class="nav-dot"></span> Software health
+      </div>
+
+      <div class="nav-section">INCIDENTS</div>
+      <div class="nav-item" onclick="switchTab('alerts', this)">
+        <span class="nav-dot" style="background:#E24B4A"></span> Failure alerts
+        <span class="nav-badge">3</span>
+      </div>
+      <div class="nav-item" onclick="switchTab('tickets', this)">
+        <span class="nav-dot"></span> Auto tickets
+      </div>
+
+      <div class="nav-section">MAINTENANCE</div>
+      <div class="nav-item" onclick="switchTab('calendar', this)">
+        <span class="nav-dot"></span> Visit calendar
+      </div>
+      <div class="nav-item" onclick="switchTab('flow', this)">
+        <span class="nav-dot"></span> Service map
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-row">
+          <div class="user-avatar">DR</div>
+          <div>
+            <div class="user-name">Dr. Reyes</div>
+            <div class="user-role">Clinic Admin</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div>
+          <div class="topbar-title" id="page-title">Overview dashboard</div>
+          <div class="topbar-meta">Last sync: 2 min ago · April 15, 2026</div>
+        </div>
+        <div class="topbar-right">
+          <span class="status-pill warn"><span class="pulse"></span> 1 critical device</span>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <div id="tab-dashboard" class="tab-content">
+          <div class="section-label">SYSTEM METRICS</div>
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-label">Equipment uptime</div>
+              <div class="metric-val">98.2<span style="font-size:13px">%</span></div>
+              <div class="metric-sub up">▲ target: 100%</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Active devices</div>
+              <div class="metric-val">14<span style="font-size:13px">/15</span></div>
+              <div class="metric-sub down">▼ 1 offline</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Open tickets</div>
+              <div class="metric-val">3</div>
+              <div class="metric-sub neu">2 in-progress</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Next site visit</div>
+              <div class="metric-val" style="font-size:16px">Apr 18</div>
+              <div class="metric-sub neu">3 days away</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Device status overview</span>
+                <span class="card-action" onclick="switchToTab('hardware')">view all →</span>
+              </div>
+              <div class="device-row">
+                <div class="device-icon di-red" style="font-size:9px">ECG</div>
+                <div class="device-info">
+                  <div class="device-name">ECG Monitor — Room 3</div>
+                  <div class="device-loc">Cardiology wing</div>
+                </div>
+                <div class="uptime-bar"><div class="uptime-fill uf-crit" style="width:61%"></div></div>
+                <span class="device-status ds-crit">offline</span>
+              </div>
+              <div class="device-row">
+                <div class="device-icon di-amber" style="font-size:9px">RIS</div>
+                <div class="device-info">
+                  <div class="device-name">Radiology IS Server</div>
+                  <div class="device-loc">Imaging dept</div>
+                </div>
+                <div class="uptime-bar"><div class="uptime-fill uf-warn" style="width:80%"></div></div>
+                <span class="device-status ds-warn">degraded</span>
+              </div>
+              <div class="device-row">
+                <div class="device-icon di-teal" style="font-size:9px">EHR</div>
+                <div class="device-info">
+                  <div class="device-name">EHR Cloud Node</div>
+                  <div class="device-loc">Server room</div>
+                </div>
+                <div class="uptime-bar"><div class="uptime-fill uf-ok" style="width:99%"></div></div>
+                <span class="device-status ds-ok">healthy</span>
+              </div>
+              <div class="device-row">
+                <div class="device-icon di-blue" style="font-size:9px">NET</div>
+                <div class="device-info">
+                  <div class="device-name">Network backbone</div>
+                  <div class="device-loc">Comms room</div>
+                </div>
+                <div class="uptime-bar"><div class="uptime-fill uf-ok" style="width:100%"></div></div>
+                <span class="device-status ds-ok">healthy</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Recent alerts</span>
+                <span class="card-action" onclick="switchToTab('alerts')">view all →</span>
+              </div>
+              <div class="alert-item">
+                <div class="alert-sev sev-crit"></div>
+                <div class="alert-body">
+                  <div class="alert-title">ECG Monitor offline</div>
+                  <div class="alert-desc">No heartbeat signal · Room 3</div>
+                  <div class="alert-meta">
+                    <span class="alert-tag">hardware</span>
+                    <span class="alert-tag">power fault</span>
+                    <span class="alert-time">09:14</span>
+                  </div>
+                </div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-sev sev-warn"></div>
+                <div class="alert-body">
+                  <div class="alert-title">RIS slow response</div>
+                  <div class="alert-desc">Latency 4.2s — threshold 1s</div>
+                  <div class="alert-meta">
+                    <span class="alert-tag">software</span>
+                    <span class="alert-tag">performance</span>
+                    <span class="alert-time">08:50</span>
+                  </div>
+                </div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-sev sev-info"></div>
+                <div class="alert-body">
+                  <div class="alert-title">EHR backup completed</div>
+                  <div class="alert-desc">Nightly sync — 1,204 records</div>
+                  <div class="alert-meta">
+                    <span class="alert-tag">cloud</span>
+                    <span class="alert-time">02:00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-hardware" class="tab-content" style="display:none">
+          <div class="section-label">HARDWARE HEALTH — 15 devices tracked</div>
+          <div class="card">
+            <div class="device-row">
+              <div class="device-icon di-red" style="font-size:9px">ECG</div>
+              <div class="device-info"><div class="device-name">ECG Monitor — Room 3</div><div class="device-loc">Cardiology · last seen 09:12</div></div>
+              <div class="uptime-bar"><div class="uptime-fill uf-crit" style="width:61%"></div></div>
+              <span class="device-status ds-crit">offline</span>
+            </div>
+            <div class="device-row">
+              <div class="device-icon di-amber" style="font-size:9px">XRY</div>
+              <div class="device-info"><div class="device-name">X-Ray Unit A</div><div class="device-loc">Radiology · calibration needed</div></div>
+              <div class="uptime-bar"><div class="uptime-fill uf-warn" style="width:78%"></div></div>
+              <span class="device-status ds-warn">degraded</span>
+            </div>
+            <div class="device-row">
+              <div class="device-icon di-teal" style="font-size:9px">ULT</div>
+              <div class="device-info"><div class="device-name">Ultrasound Console B</div><div class="device-loc">OB-Gyn · normal ops</div></div>
+              <div class="uptime-bar"><div class="uptime-fill uf-ok" style="width:100%"></div></div>
+              <span class="device-status ds-ok">healthy</span>
+            </div>
+            <div class="device-row">
+              <div class="device-icon di-blue" style="font-size:9px">INF</div>
+              <div class="device-info"><div class="device-name">IV Infusion Pump — Ward 2</div><div class="device-loc">General ward · normal ops</div></div>
+              <div class="uptime-bar"><div class="uptime-fill uf-ok" style="width:98%"></div></div>
+              <span class="device-status ds-ok">healthy</span>
+            </div>
+            <div class="device-row">
+              <div class="device-icon di-teal" style="font-size:9px">VNT</div>
+              <div class="device-info"><div class="device-name">Ventilator — ICU 1</div><div class="device-loc">ICU · normal ops</div></div>
+              <div class="uptime-bar"><div class="uptime-fill uf-ok" style="width:100%"></div></div>
+              <span class="device-status ds-ok">healthy</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-software" class="tab-content" style="display:none">
+          <div class="section-label">SOFTWARE HEALTH — cloud + local services</div>
+          <div class="card">
+            <div class="device-row">
+              <div class="device-icon di-teal" style="font-size:9px">EHR</div>
+              <div class="device-info"><div class="device-name">EHR Cloud (MediSync core)</div><div class="device-loc">99.9% uptime · v4.2.1</div></div>
+              <div class="uptime-bar"><div class="uptime-fill uf-ok" style="width:100%"></div></div>
+              <span class="device-status ds-ok">healthy</span>
+            </div>
+            <div class="device-row">
+              <div class="device-icon di-amber" style="font-size:9px">RIS</div>
+              <div class="device-info"><div class="device-name">Radiology IS (on-premise)</div><div class="device-loc">High latency · 4.2s avg response</div></div>
+              <div class="uptime-bar"><div class="uptime-fill uf-warn" style="width:74%"></div></div>
+              <span class="device-status ds-warn">degraded</span>
+            </div>
+            <div class="device-row">
+              <div class="device-icon di-blue" style="font-size:9px">SCH</div>
+              <div class="device-info"><div class="device-name">Scheduling module</div><div class="device-loc">Normal ops · 847 appts this week</div></div>
+              <div class="uptime-bar"><div class="uptime-fill uf-ok" style="width:100%"></div></div>
+              <span class="device-status ds-ok">healthy</span>
+            </div>
+            <div class="device-row">
+              <div class="device-icon di-teal" style="font-size:9px">BCK</div>
+              <div class="device-info"><div class="device-name">Cloud backup service</div><div class="device-loc">Last run 02:00 · 1,204 records synced</div></div>
+              <div class="uptime-bar"><div class="uptime-fill uf-ok" style="width:100%"></div></div>
+              <span class="device-status ds-ok">healthy</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-alerts" class="tab-content" style="display:none">
+          <div class="section-label">ACTIVE FAILURE ALERTS</div>
+          <div class="card">
+            <div class="alert-item">
+              <div class="alert-sev sev-crit"></div>
+              <div class="alert-body">
+                <div class="alert-title">ECG Monitor — Room 3 offline</div>
+                <div class="alert-desc">Device not responding. Power supply fault suspected. Ticket #TK-0041 auto-created.</div>
+                <div class="alert-meta">
+                  <span class="alert-tag">hardware</span>
+                  <span class="alert-tag">power fault</span>
+                  <span class="alert-tag">critical</span>
+                  <span class="alert-time">today 09:14</span>
+                </div>
+              </div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-sev sev-warn"></div>
+              <div class="alert-body">
+                <div class="alert-title">Radiology IS — high latency</div>
+                <div class="alert-desc">Response time 4.2s exceeds 1s threshold. Possible DB lock or disk I/O degradation.</div>
+                <div class="alert-meta">
+                  <span class="alert-tag">software</span>
+                  <span class="alert-tag">performance</span>
+                  <span class="alert-tag">warning</span>
+                  <span class="alert-time">today 08:50</span>
+                </div>
+              </div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-sev sev-warn"></div>
+              <div class="alert-body">
+                <div class="alert-title">X-Ray Unit A — calibration overdue</div>
+                <div class="alert-desc">Scheduled calibration missed by 6 days. Technician visit required.</div>
+                <div class="alert-meta">
+                  <span class="alert-tag">hardware</span>
+                  <span class="alert-tag">maintenance</span>
+                  <span class="alert-tag">warning</span>
+                  <span class="alert-time">Apr 9</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-tickets" class="tab-content" style="display:none">
+          <div class="section-label">AUTO-GENERATED TICKETS</div>
+          <div class="card">
+            <div class="ticket-row">
+              <div class="ticket-id">#TK-0041</div>
+              <div class="ticket-info">
+                <div class="ticket-title">ECG Monitor — Room 3 offline</div>
+                <div class="ticket-cause">Root cause: Power supply fault (PSU-F)</div>
+              </div>
+              <span class="device-status ds-crit" style="font-size:10px;margin-right:8px">open</span>
+              <div class="ticket-timer">00:51:22</div>
+            </div>
+            <div class="ticket-row">
+              <div class="ticket-id">#TK-0040</div>
+              <div class="ticket-info">
+                <div class="ticket-title">RIS server high latency</div>
+                <div class="ticket-cause">Root cause: DB lock contention (SW-DBL)</div>
+              </div>
+              <span class="device-status ds-warn" style="font-size:10px;margin-right:8px">active</span>
+              <div class="ticket-timer med">03:12:08</div>
+            </div>
+            <div class="ticket-row">
+              <div class="ticket-id">#TK-0039</div>
+              <div class="ticket-info">
+                <div class="ticket-title">X-Ray Unit A calibration overdue</div>
+                <div class="ticket-cause">Root cause: Missed schedule (MT-SCH)</div>
+              </div>
+              <span class="device-status ds-warn" style="font-size:10px;margin-right:8px">pending</span>
+              <div class="ticket-timer ok">resolved at visit</div>
+            </div>
+            <div class="ticket-row">
+              <div class="ticket-id">#TK-0038</div>
+              <div class="ticket-info">
+                <div class="ticket-title">Network switch reboot</div>
+                <div class="ticket-cause">Root cause: Firmware hang (FW-HNG)</div>
+              </div>
+              <span class="device-status ds-ok" style="font-size:10px;margin-right:8px">closed</span>
+              <div class="ticket-timer ok">resolved</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-calendar" class="tab-content" style="display:none">
+          <div class="section-label">MAINTENANCE VISIT CALENDAR — APRIL 2026</div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header"><span class="card-title">April 2026</span></div>
+              <div class="cal-grid" style="margin-bottom:8px">
+                <div class="cal-header">M</div><div class="cal-header">T</div>
+                <div class="cal-header">W</div><div class="cal-header">T</div>
+                <div class="cal-header">F</div><div class="cal-header">S</div>
+                <div class="cal-header">S</div>
+              </div>
+              <div class="cal-grid" id="cal-grid"></div>
+              <div style="display:flex;gap:12px;margin-top:10px;font-size:10px;color:var(--color-text-secondary)">
+                <span style="display:flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:#0F6E56;display:inline-block"></span>Scheduled visit</span>
+                <span style="display:flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:#E24B4A;display:inline-block"></span>Emergency dispatch</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Upcoming visits</span></div>
+              <div class="flow-steps">
+                <div class="flow-step">
+                  <div class="step-num" style="background:#E1F5EE;color:#0F6E56">18</div>
+                  <div><div class="step-title">Routine quarterly visit</div><div class="step-desc">Full hardware inspection + calibration · All depts</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num" style="background:#FCEBEB;color:#A32D2D">16</div>
+                  <div><div class="step-title">Emergency dispatch</div><div class="step-desc">ECG Monitor — Room 3 repair · Cardiology</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num" style="background:#E1F5EE;color:#0F6E56">30</div>
+                  <div><div class="step-title">Software patch window</div><div class="step-desc">RIS update + EHR config review</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-flow" class="tab-content" style="display:none">
+          <div class="section-label">SERVICE MAP — system flow and maintenance process</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Hybrid system flow</span></div>
+              <div class="flow-steps">
+                <div class="flow-step">
+                  <div class="step-num">1</div>
+                  <div><div class="step-title">Clinic devices + sensors</div><div class="step-desc">ECG, X-Ray, ultrasound, network gear — on-site hardware monitored by MediSync agents</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num">2</div>
+                  <div><div class="step-title">Edge telemetry layer</div><div class="step-desc">Device health signals collected every 60s and pushed to cloud gateway</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num">3</div>
+                  <div><div class="step-title">MediSync cloud platform</div><div class="step-desc">Secure EHR storage, alert engine, auto-ticket generation, maintenance scheduling</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num">4</div>
+                  <div><div class="step-title">Clinic dashboard (this UI)</div><div class="step-desc">Single pane of glass for admin — hardware + software health, alerts, tickets</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num">5</div>
+                  <div><div class="step-title">On-site technician dispatch</div><div class="step-desc">Scheduled visits + emergency response when critical alerts are raised</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Incident → resolution path</span></div>
+              <div class="flow-steps">
+                <div class="flow-step">
+                  <div class="step-num" style="background:#FCEBEB;color:#A32D2D">!</div>
+                  <div><div class="step-title">Failure detected</div><div class="step-desc">Device goes offline or metric crosses threshold</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num">A</div>
+                  <div><div class="step-title">Auto-alert raised</div><div class="step-desc">Severity classified · root cause label assigned</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num">B</div>
+                  <div><div class="step-title">Ticket auto-created</div><div class="step-desc">Timer starts · escalation clock begins</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num">C</div>
+                  <div><div class="step-title">Technician assigned</div><div class="step-desc">Emergency dispatch or next scheduled visit slotted</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num" style="background:#E1F5EE;color:#0F6E56">✓</div>
+                  <div><div class="step-title">Ticket closed</div><div class="step-desc">Device restored · uptime counter resets</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showDashboard() {
+  document.getElementById('login-screen').classList.remove('active');
+  document.getElementById('main-screen').classList.add('active');
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + tab).style.display = 'block';
+  el.classList.add('active');
+  const titles = {
+    dashboard: 'Overview dashboard', hardware: 'Hardware health',
+    software: 'Software health', alerts: 'Failure alerts',
+    tickets: 'Auto tickets', calendar: 'Maintenance calendar', flow: 'Service map'
+  };
+  document.getElementById('page-title').textContent = titles[tab] || tab;
+}
+
+function switchToTab(tab) {
+  const items = document.querySelectorAll('.nav-item');
+  const tabMap = ['dashboard','hardware','software','alerts','tickets','calendar','flow'];
+  items.forEach((item, i) => {
+    if (tabMap[i] === tab) switchTab(tab, item);
+  });
+}
+
+function buildCal() {
+  const grid = document.getElementById('cal-grid');
+  const visits = {16: 'visit-crit', 18: 'visit-sched', 25: 'visit-sched', 30: 'visit-sched'};
+  const startDay = 2;
+  for (let i = 0; i < startDay; i++) {
+    const d = document.createElement('div');
+    grid.appendChild(d);
+  }
+  for (let day = 1; day <= 30; day++) {
+    const d = document.createElement('div');
+    d.className = 'cal-day';
+    if (day === 15) d.classList.add('today');
+    if (visits[day]) { d.classList.add(visits[day]); d.classList.add('has-visit'); }
+    d.textContent = day;
+    if (visits[day]) {
+      const dot = document.createElement('span');
+      dot.className = 'cal-dot';
+      d.appendChild(dot);
+    }
+    grid.appendChild(d);
+  }
+}
+
+buildCal();
+
+let sec = 3082;
+setInterval(() => {
+  sec++;
+  const h = String(Math.floor(sec/3600)).padStart(2,'0');
+  const m = String(Math.floor((sec%3600)/60)).padStart(2,'0');
+  const s = String(sec%60).padStart(2,'0');
+  const timers = document.querySelectorAll('.ticket-timer');
+  if (timers[0]) timers[0].textContent = h + ':' + m + ':' + s;
+}, 1000);
+</script>
